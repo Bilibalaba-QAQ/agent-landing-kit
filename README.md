@@ -1,6 +1,6 @@
 # agent-landing-kit — 给 AI 新员工的入职装备
 
-一句话定位:**把一个刚上岗的 AI 助手快速武装起来的六件套插件市场**——会看资讯、会查邮件、打得开内网站点、写得进内网文档、先找轮子再造轮子、还能做出漂亮的演示 slides。
+一句话定位:**把一个刚上岗的 AI 助手快速武装起来的插件市场**——会看资讯、会查邮件、打得开内网站点、写得进内网文档、先找轮子再造轮子、还能做出漂亮的演示 slides；做中后台页面时有一套交互范式和视觉风格可循。
 
 **Codex 与 Claude Code 都能装**(同一个仓库带两套插件清单,各认各的)。
 
@@ -11,7 +11,7 @@
 > - **Codex**:`codex plugin marketplace add Bilibalaba-QAQ/agent-landing-kit`,再逐个 `codex plugin add <插件名>@agent-landing-kit`
 > - **Claude Code**:`claude plugin marketplace add Bilibalaba-QAQ/agent-landing-kit`,再逐个 `claude plugin install <插件名>@agent-landing-kit`
 >
-> 六个插件是:ai-briefing、mail-reader、conf-access、conf-writer、skill-scout、slide-forge。装完后请:
+> 插件有:ai-briefing、mail-reader、conf-access、conf-writer、skill-scout、slide-forge,以及设计规范两件 interaction-pattern-growth-system-1202、visual-style-plain-ink-1202。装完后请:
 > ①用 ai-briefing 出一份今天的 AI 日报,验证装好了;
 > ②告诉我 mail-reader 两条路径(macOS Foxmail 本地脚本 / IMAP 邮件 MCP)哪条适合我这台机器;
 > ③conf-access 先别执行,等我从管理员处拿到内网域名与 IP;
@@ -22,7 +22,7 @@
 ```bash
 # Codex
 codex plugin marketplace add Bilibalaba-QAQ/agent-landing-kit
-codex plugin add conf-writer@agent-landing-kit      # 换成你要的插件名;六件可逐个装
+codex plugin add conf-writer@agent-landing-kit      # 换成你要的插件名;可逐个装
 
 # Claude Code
 claude plugin marketplace add Bilibalaba-QAQ/agent-landing-kit
@@ -39,7 +39,7 @@ npx -y skills add Bilibalaba-QAQ/agent-landing-kit -s skill-scout --full-depth -
 
 `-s` 换成你要的 skill 名(可多个,空格分隔);`-a` 可指定目标 agent(如 `-a codex cursor`),省略则装到当前检测到的 agent。这条路只搬 SKILL.md,插件里的脚本工具(conf-writer / mail-reader)仍建议走上面的市场安装。
 
-## 六件一览
+## 入职装备
 
 | 插件 | 做什么 | 适用前提 |
 |---|---|---|
@@ -49,6 +49,19 @@ npx -y skills add Bilibalaba-QAQ/agent-landing-kit -s skill-scout --full-depth -
 | `conf-writer` | Confluence **读写**:按地址或关键词读回 markdown 风格正文(长页面分段);把 markdown 写进指定位置——整页替换 / 追加 / 插到某个标题小节下 / 新建页面,写入默认 dry-run 预览 | 见下「conf-writer 生效前置条件」 |
 | `skill-scout` | 新需求先深搜(skills CLI + MCP 注册表 + GitHub 清单)找现成能力,给跨 agent 安装命令,找不到才自建 | 无 |
 | `slide-forge` | 赛博终端风 HTML 动效 slides:单文件零依赖离线放映,可内嵌 asciinema 终端实录 | 无 |
+
+## 设计规范
+
+做增长业务的中后台页面（数据报表、看板、管理后台）时用。两件分开装，范式管「怎么动」，风格管「长什么样」；加载后范式优先，风格可换。
+
+| 插件 | 中文名 | 做什么 |
+|---|---|---|
+| `interaction-pattern-growth-system-1202` | 交互范式_增长系统_1202 | 17 节逐条规矩（不跳、一套做法、只放有功能的、跟手不卡）＋自检清单＋风格接口；带一个假数据的整页范例 `examples/growth-report-demo.html`，浏览器直接打开，右上角可开「标注」看每处对应哪条规矩 |
+| `visual-style-plain-ink-1202` | 视觉风格_素墨_1202 | 白底、墨色分四档、黑底白字选中；一组 CSS 变量（满血版默认，另有低配降级叠加）＋ JSON ＋视觉规则 |
+
+- **默认满血版**；页面要在云桌面、远程桌面、虚拟机这类没有显卡加速的环境跑时，按风格里的「降级思路」换低配版。
+- **换风格**：照范式里 `风格接口.md` 的变量名给一套值，就能替换素墨；范例页右上角「加载风格」可以直接试。
+- **不用 Claude Code、Codex 的同事**：用下面的 `npx skills add` 只装两份 skill；或者直接下载这两个目录，让你的 AI 先读各自的 `SKILL.md`。
 
 ## conf-writer 生效前置条件
 

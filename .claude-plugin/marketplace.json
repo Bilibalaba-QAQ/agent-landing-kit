@@ -5,7 +5,7 @@
     "name": "agent-landing-kit"
   },
   "metadata": {
-    "description": "给 AI 新员工的入职装备:资讯 / 邮件 / 内网访问 / 内网文档写入 / 找轮子 / 做 slides 六件套",
+    "description": "给 AI 新员工的入职装备:资讯 / 邮件 / 内网访问 / 内网文档写入 / 找轮子 / 做 slides,外加中后台交互范式与视觉风格",
     "version": "0.3.0"
   },
   "plugins": [
@@ -38,6 +38,16 @@
       "name": "slide-forge",
       "source": "./slide-forge",
       "description": "赛博终端风 HTML 动效 slides 生成:单文件零依赖离线放映,含设计 token/动效引擎模板/asciinema 终端实录内嵌配方"
+    },
+    {
+      "name": "interaction-pattern-growth-system-1202",
+      "source": "./interaction-pattern-growth-system-1202",
+      "description": "交互范式_增长系统_1202：增长业务中后台页面（报表、看板、管理后台）的交互范式——不跳、一套做法、只放有功能的、跟手不卡；17 节逐条规矩＋自检清单＋假数据整页范例；长什么样取自可换的视觉风格"
+    },
+    {
+      "name": "visual-style-plain-ink-1202",
+      "source": "./visual-style-plain-ink-1202",
+      "description": "视觉风格_素墨_1202：白底、墨色分档、黑底白字选中、克制材质的中后台视觉风格；一组 CSS 变量取值（满血版＋低配降级叠加）＋视觉规则；可被交互范式加载，也可单独用于页面与 PPT"
     }
   ]
 }

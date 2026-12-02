@@ -69,6 +69,28 @@
         "installation": "AVAILABLE"
       },
       "category": "Productivity"
+    },
+    {
+      "name": "interaction-pattern-growth-system-1202",
+      "source": {
+        "source": "local",
+        "path": "./interaction-pattern-growth-system-1202"
+      },
+      "policy": {
+        "installation": "AVAILABLE"
+      },
+      "category": "Design"
+    },
+    {
+      "name": "visual-style-plain-ink-1202",
+      "source": {
+        "source": "local",
+        "path": "./visual-style-plain-ink-1202"
+      },
+      "policy": {
+        "installation": "AVAILABLE"
+      },
+      "category": "Design"
     }
   ]
 }
