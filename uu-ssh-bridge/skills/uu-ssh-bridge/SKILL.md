@@ -10,10 +10,12 @@ description: 远程直连桥——经一条加密通道（默认 UU 远程的端
 工具在本技能目录的 `scripts/bridge.py`（只用 Python 标准库）。下文的 `bridge` 指：
 
 ```bash
-python3 <本技能目录>/scripts/bridge.py
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/uu-ssh-bridge/scripts/bridge.py"
 ```
 
-跑过 `bridge shim` 后，`~/.local/bin/bridge` 就是它，直接敲 `bridge` 即可。
+Claude Code 载入本技能时会把 `${CLAUDE_PLUGIN_ROOT}` 换成插件的实际安装目录；不替换这个变量的客户端（如 Codex），用本 `SKILL.md` 所在目录下的 `scripts/bridge.py`。
+
+跑过 `bridge shim` 后，`~/.local/bin/bridge` 就是它，直接敲 `bridge` 即可；插件升级后不用重跑。
 
 ## 规矩（每次用都照这个）
 

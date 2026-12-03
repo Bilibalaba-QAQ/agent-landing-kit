@@ -629,13 +629,30 @@ def cmd_log(a) -> int:
     return 0
 
 
+def shim_text(me: Path) -> str:
+    """快捷入口的内容。插件装在带版本号的目录里（如 Claude Code 的 .../uu-ssh-bridge/0.2.1/skills/...），
+    升级后旧目录会被清掉；所以不写死本文件路径，而是每次运行时在版本目录的上一层里挑最高版本，
+    挑不到（不是按版本分目录装的，比如直接克隆仓库）才退回写入时的路径。"""
+    parts = me.parts
+    i = next((k for k in range(len(parts) - 1, 0, -1)
+              if parts[k] == "skills" and k >= 2 and re.fullmatch(r"\d+(\.\d+)*([-+.\w]*)", parts[k - 1])), None)
+    if i is None:
+        return f'#!/bin/sh\nexec python3 "{me}" "$@"\n'
+    base, rel = Path(*parts[:i - 1]), Path(*parts[i:])
+    return ("#!/bin/sh\n# bridge shim 生成：每次取已装的最高版本，插件升级后不用重跑\n"
+            f'p=$(ls -d "{base}"/*/"{rel}" 2>/dev/null | sort -V | tail -n 1)\n'
+            f'[ -n "$p" ] || p="{me}"\n'
+            'exec python3 "$p" "$@"\n')
+
+
 def cmd_shim(a) -> int:
     bindir = HOME / ".local/bin"
     bindir.mkdir(parents=True, exist_ok=True)
     shim = bindir / "bridge"
-    shim.write_text(f'#!/bin/sh\nexec python3 "{Path(__file__).resolve()}" "$@"\n')
+    me = Path(__file__).resolve()
+    shim.write_text(shim_text(me))
     os.chmod(shim, 0o755)
-    print(f"已写 {shim}（指向 {Path(__file__).resolve()}）。插件升级后路径会变，重跑 bridge shim。")
+    print(f"已写 {shim}（运行时取已装的最高版本；当前 {me}）。")
     return 0
 
 

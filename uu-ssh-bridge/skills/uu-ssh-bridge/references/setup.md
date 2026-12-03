@@ -14,7 +14,7 @@
 ## 第一步　本机：生成钥匙、写别名和配置
 
 ```bash
-python3 <本技能目录>/scripts/bridge.py setup mini --user <对端账号> --lan-addr <对端局域网IP>
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/uu-ssh-bridge/scripts/bridge.py" setup mini --user <对端账号> --lan-addr <对端局域网IP>
 ```
 
 - `--user`：对端终端里跑 `whoami` 看到的那个名字。
@@ -55,9 +55,9 @@ UU 只在本机 `127.0.0.1:22022` 上监听，局域网里别的机器连不到�
 ## 第四步　自检
 
 ```bash
-python3 <本技能目录>/scripts/bridge.py check mini
-python3 <本技能目录>/scripts/bridge.py run mini 'hostname; uptime'
-python3 <本技能目录>/scripts/bridge.py shim     # 可选：之后直接敲 bridge
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/uu-ssh-bridge/scripts/bridge.py" check mini
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/uu-ssh-bridge/scripts/bridge.py" run mini 'hostname; uptime'
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/uu-ssh-bridge/scripts/bridge.py" shim     # 可选：之后直接敲 bridge
 ```
 
 六项全「通过」才算搭好（边界二在对端不可达时记「提醒」，可接受）。
@@ -67,7 +67,7 @@ python3 <本技能目录>/scripts/bridge.py shim     # 可选：之后直接敲 
 把现有的登记进来即可，不会改动你的别名和钥匙：
 
 ```bash
-python3 <本技能目录>/scripts/bridge.py setup mini --user <对端账号> --alias <现有别名> --key <现有钥匙路径> --port <本地端口>
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/uu-ssh-bridge/scripts/bridge.py" setup mini --user <对端账号> --alias <现有别名> --key <现有钥匙路径> --port <本地端口>
 ```
 
 ## 换成别的通道
