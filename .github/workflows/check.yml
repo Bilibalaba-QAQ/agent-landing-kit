@@ -23,6 +23,9 @@ jobs:
           if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
             echo "没有可比的基线（首次推送或新分支），跳过"; exit 0
           fi
+          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "::warning::基线 $BASE 不在当前历史里（多半是强推），跳过版本号检查"; exit 0
+          fi
           python3 scripts/check_manifests.py bump --base "$BASE"
 
       - uses: actions/setup-node@v4
