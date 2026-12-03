@@ -91,6 +91,17 @@
         "installation": "AVAILABLE"
       },
       "category": "Design"
+    },
+    {
+      "name": "uu-ssh-bridge",
+      "source": {
+        "source": "local",
+        "path": "./uu-ssh-bridge"
+      },
+      "policy": {
+        "installation": "AVAILABLE"
+      },
+      "category": "Productivity"
     }
   ]
 }

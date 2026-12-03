@@ -1,6 +1,6 @@
 # agent-landing-kit — 给 AI 新员工的入职装备
 
-一句话定位:**把一个刚上岗的 AI 助手快速武装起来的插件市场**——会看资讯、会查邮件、打得开内网站点、写得进内网文档、先找轮子再造轮子、还能做出漂亮的演示 slides；做中后台页面时有一套交互范式和视觉风格可循。
+一句话定位:**把一个刚上岗的 AI 助手快速武装起来的插件市场**——会看资讯、会查邮件、打得开内网站点、写得进内网文档、先找轮子再造轮子、还能做出漂亮的演示 slides、能直连到另一台机器上干活；做中后台页面时有一套交互范式和视觉风格可循。
 
 **Codex 与 Claude Code 都能装**(同一个仓库带两套插件清单,各认各的)。
 
@@ -11,11 +11,12 @@
 > - **Codex**:`codex plugin marketplace add Bilibalaba-QAQ/agent-landing-kit`,再逐个 `codex plugin add <插件名>@agent-landing-kit`
 > - **Claude Code**:`claude plugin marketplace add Bilibalaba-QAQ/agent-landing-kit`,再逐个 `claude plugin install <插件名>@agent-landing-kit`
 >
-> 插件有:ai-briefing、mail-reader、conf-access、conf-writer、skill-scout、slide-forge,以及设计规范两件 interaction-pattern-growth-system-1202、visual-style-plain-ink-1202。装完后请:
+> 插件有:ai-briefing、mail-reader、conf-access、conf-writer、skill-scout、slide-forge、uu-ssh-bridge,以及设计规范两件 interaction-pattern-growth-system-1202、visual-style-plain-ink-1202。装完后请:
 > ①用 ai-briefing 出一份今天的 AI 日报,验证装好了;
 > ②告诉我 mail-reader 两条路径(macOS Foxmail 本地脚本 / IMAP 邮件 MCP)哪条适合我这台机器;
 > ③conf-access 先别执行,等我从管理员处拿到内网域名与 IP;
-> ④conf-writer 先只跑一次离线渲染自检(`render --text '# hi'`);读页面随时可用,写入等我给出目标页面地址再谈。
+> ④conf-writer 先只跑一次离线渲染自检(`render --text '# hi'`);读页面随时可用,写入等我给出目标页面地址再谈;
+> ⑤uu-ssh-bridge 先别搭,等我确认要直连哪台机器、通道用什么。
 
 ## 装法(手动):自己敲命令
 
@@ -49,6 +50,7 @@ npx -y skills add Bilibalaba-QAQ/agent-landing-kit -s skill-scout --full-depth -
 | `conf-writer` | Confluence **读写**:按地址或关键词读回 markdown 风格正文(长页面分段);把 markdown 写进指定位置——整页替换 / 追加 / 插到某个标题小节下 / 新建页面,写入默认 dry-run 预览 | 见下「conf-writer 生效前置条件」 |
 | `skill-scout` | 新需求先深搜(skills CLI + MCP 注册表 + GitHub 清单)找现成能力,给跨 agent 安装命令,找不到才自建 | 无 |
 | `slide-forge` | 赛博终端风 HTML 动效 slides:单文件零依赖离线放映,可内嵌 asciinema 终端实录 | 无 |
+| `uu-ssh-bridge` | 远程直连桥:经加密通道用 SSH 直接在另一台机器上跑命令、传文件,拿原文与真实退出码;`bridge run/push/pull/check`,超时、长输出落盘、审计日志;规矩是只读直接跑、改动先报主人 | 见下「uu-ssh-bridge 生效前置条件」 |
 
 ## 设计规范
 
@@ -77,12 +79,24 @@ npx -y skills add Bilibalaba-QAQ/agent-landing-kit -s skill-scout --full-depth -
 写入前默认只出 dry-run 预览(会写到哪、改多少字符、版本从几到几),确认无误再加 `--apply` 落笔。
 读全程只发 GET,不会改动任何页面。
 
+## uu-ssh-bridge 生效前置条件
+
+| 前置条件 | 说明 |
+|---|---|
+| **一条加密通道** | 默认 UU 远程的「端口映射」——**这是 UU 远程的会员功能**,免费版没有;也可换 Tailscale、frp(见插件内 `references/setup.md`) |
+| **对端开远程登录** | 被控机器「系统设置 › 通用 › 共享 › 远程登录」打开 |
+| **一次性搭建** | `bridge setup` 生成专用钥匙并打印对端要粘的一行;钥匙在对端带 `from="127.0.0.1,::1"` 来源限定,只能经通道用 |
+| **自检通过** | `bridge check` 六项:通道在线、映射存活、钥匙可用,以及三条边界(映射口只对本机、绕开通道被拒、钥匙本身收紧) |
+
+机器名、账号、端口、IP、钥匙路径只存你本机 `~/.config/uu-ssh-bridge/config.json`,不进仓库。对端的老隐患(密码登录、22 端口对局域网开放、没限定来源的旧钥匙)`bridge check --target-audit` 只读查、只提醒,加固做不做由机器主人定。
+
 ## 注意事项
 
 - `mail-reader` 路径一零凭据只读;路径二需要你自己生成 IMAP 授权码,**自己填在本机,永不写进仓库或对话**。
 - `conf-access` 写 `/etc/hosts` 需要 sudo,请自己回车确认;域名与 IP 只保存在你本机 `~/.config/conf-access/config`。
 - `conf-writer` 的读是纯只读(只发 GET);写默认 dry-run,不加 `--apply` 不会写入任何内容;走浏览器会话腿零凭据零配置,走 PAT 腿则 token 只存你本机 `~/.config/opc/conf-writer.env`(或 `~/.config/conf-writer/config`),**各人用各人的,不要互传**。
   它的浏览器会话腿产出的是一段自包含 JS:有浏览器工具的客户端可直接执行,没有的话把这段 JS 粘进浏览器开发者工具 Console 里跑,效果一样。
+- `uu-ssh-bridge` 每条远程命令都记进本机审计日志 `~/.local/state/uu-ssh-bridge/audit.jsonl`;AI 在对端只读命令直接跑,装软件、改配置、重启、换版、动系统设置之前要先得到你的同意,也不会碰凭据、不改网络分流。
 - `slide-forge` 附带的 asciinema-player 资产为 GPL-3.0,详见 `slide-forge/skills/slide-forge/assets/THIRD_PARTY.md`。
 
 ## License

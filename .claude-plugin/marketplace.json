@@ -5,8 +5,8 @@
     "name": "agent-landing-kit"
   },
   "metadata": {
-    "description": "给 AI 新员工的入职装备:资讯 / 邮件 / 内网访问 / 内网文档写入 / 找轮子 / 做 slides,外加中后台交互范式与视觉风格",
-    "version": "0.3.0"
+    "description": "给 AI 新员工的入职装备:资讯 / 邮件 / 内网访问 / 内网文档写入 / 找轮子 / 做 slides,外加远程直连桥、中后台交互范式与视觉风格",
+    "version": "0.4.0"
   },
   "plugins": [
     {
@@ -48,6 +48,11 @@
       "name": "visual-style-plain-ink-1202",
       "source": "./visual-style-plain-ink-1202",
       "description": "视觉风格_素墨_1202：白底、墨色分档、黑底白字选中、克制材质的中后台视觉风格；一组 CSS 变量取值（满血版＋低配降级叠加）＋视觉规则；可被交互范式加载，也可单独用于页面与 PPT"
+    },
+    {
+      "name": "uu-ssh-bridge",
+      "source": "./uu-ssh-bridge",
+      "description": "远程直连桥：经 UU 远程端口映射（可换 Tailscale、frp）用 SSH 直接在另一台机器上跑命令、传文件，拿原文与真实退出码；带一次性搭建（来源限定钥匙）、bridge 工具（run／push／pull／check，超时、长输出落盘、审计日志）和「只读直接跑、改动先报主人」的规矩"
     }
   ]
 }
