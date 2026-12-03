@@ -1,17 +1,15 @@
 ---
 name: ai-daily
-tier: public
-config: [AIHOT_API_BASE]
-description: 生成「AI日报」——纯文本 AI 资讯简报,可直接粘贴到 IM/飞书文档/推送通道(vanish 等)。双信源死规则提取、零解读呈现:AI HOT 公开 API 出热点要闻,agents-radar 出 GitHub高星。当用户说"AI日报、出日报、今天的AI日报、AI资讯简报、青干班资讯、vanish 推送内容",或定时任务要产 AI 资讯简报时使用。
+description: 生成「AI日报」——纯文本 AI 资讯简报,可直接粘贴到 IM/飞书文档/推送通道。双信源死规则提取、零解读呈现:AI HOT 公开 API 出热点要闻,agents-radar 出 GitHub高星。当用户说"AI日报、出日报、今天的AI日报、AI资讯简报",或定时任务要产 AI 资讯简报时使用。
 ---
 
 # ai-daily(AI日报)
 
-定位:**只呈现,不解读**。所有筛选都是下面的死规则,可复现、无编辑判断;输出不含任何点评、导读、启示、总结。这是 2026-07-16 与上位三轮对齐后的定稿契约,改规则须经上位确认。
+定位:**只呈现,不解读**。所有筛选都是下面的死规则,可复现、无编辑判断;输出不含任何点评、导读、启示、总结。
 
 ## 信源(全部匿名只读 GET,无凭据)
 
-1. **AI HOT 公开 API**(aihot.virxact.com)→ 热点要闻段。完整 API 合同见已安装的 `aihot` skill(用户级 `~/.claude/skills/aihot/`);本文只列本 skill 用到的调用。
+1. **AI HOT 公开 API**(aihot.news)→ 热点要闻段。完整 API 合同见同插件的 `aihot` skill;本文只列本 skill 用到的调用。
 2. **agents-radar**(GitHub 仓库 duanyytop/agents-radar,**master** 分支 `digests/`)→ GitHub高星段。
 3. **GitHub REST API** → 补项目真实总星数。
 
@@ -60,17 +58,17 @@ AI日报 YYYY-MM-DD
 
 ▎信源地址
 
-AI HOT:https://aihot.virxact.com
+AI HOT:https://aihot.news
 Agents Radar:https://duanyytop.github.io/agents-radar
 ```
 
 ## 调用速查
 
 ```bash
-UA="aihot-skill/1.1.2 (+https://aihot.virxact.com/aihot-skill/)"   # 可选,仅便于诊断
+UA="ai-daily (+https://aihot.news)"   # 可选,仅便于诊断
 
-curl -sS --max-time 20 -H "User-Agent: $UA" "https://aihot.virxact.com/api/v1/hot-topics"
-curl -sS --max-time 20 -H "User-Agent: $UA" "https://aihot.virxact.com/api/v1/items?mode=selected&window=24h&limit=50"
+curl -sS --compressed --max-time 20 -H "User-Agent: $UA" "https://aihot.news/api/v1/hot-topics"
+curl -sS --compressed --max-time 20 -H "User-Agent: $UA" "https://aihot.news/api/v1/items?mode=selected&window=24h&limit=50"
 curl -sL --max-time 20 "https://raw.githubusercontent.com/duanyytop/agents-radar/master/digests/$(date +%Y-%m-%d)/ai-trending.md"
 curl -sL --max-time 10 "https://api.github.com/repos/<owner>/<repo>"   # 取 .stargazers_count
 ```
@@ -85,4 +83,4 @@ v1 匿名只读、无需 Key,也**不再依赖自定义 UA**(旧 `blocked/567` �
 ## 使用场景
 
 - **对话出刊**:直接输出正文,不加前后缀说明。
-- **vanish 推送 / 定时任务**:正文即推送体,无需再加工;引用数字/原话如需严谨,提醒读者回原文核对(仅在被问及时说明,不写进日报)。
+- **推送**:正文即推送体,无需再加工;引用数字/原话如需严谨,提醒读者回原文核对(仅在被问及时说明,不写进日报)。
