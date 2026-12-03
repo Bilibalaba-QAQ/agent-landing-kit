@@ -50,7 +50,7 @@ npx -y skills add Bilibalaba-QAQ/agent-landing-kit -s skill-scout --full-depth -
 | `conf-writer` | Confluence **读写**:按地址或关键词读回 markdown 风格正文(长页面分段);把 markdown 写进指定位置——整页替换 / 追加 / 插到某个标题小节下 / 新建页面,写入默认 dry-run 预览 | 见下「conf-writer 生效前置条件」 |
 | `skill-scout` | 新需求先深搜(skills CLI + MCP 注册表 + GitHub 清单)找现成能力,给跨 agent 安装命令,找不到才自建 | 无 |
 | `slide-forge` | 赛博终端风 HTML 动效 slides:单文件零依赖离线放映,可内嵌 asciinema 终端实录 | 无 |
-| `uu-ssh-bridge` | 远程直连桥:经加密通道用 SSH 直接在另一台机器上跑命令、传文件,拿原文与真实退出码;`bridge run/push/pull/check`,超时、长输出落盘、审计日志;规矩是只读直接跑、改动先报主人 | 见下「uu-ssh-bridge 生效前置条件」 |
+| `uu-ssh-bridge` | 远程直连桥:经加密通道用 SSH 直接在另一台机器上跑命令、传文件,拿原文与真实退出码;`bridge run/gui/push/pull/check`(`gui` 投进对端已登录的桌面会话跑,拿得到钥匙串里的 Claude、git 登录),超时、长输出落盘、审计日志;规矩是只读直接跑、改动先报主人 | 见下「uu-ssh-bridge 生效前置条件」 |
 
 ## 设计规范
 

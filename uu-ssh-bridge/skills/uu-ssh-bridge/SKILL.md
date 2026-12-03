@@ -1,6 +1,6 @@
 ---
 name: uu-ssh-bridge
-description: 远程直连桥——经一条加密通道（默认 UU 远程的端口映射，可换 Tailscale、frp）用 SSH 直接在另一台机器上跑命令、传文件，拿到原文和真实退出码，0.2 秒一个来回，不用截图点远程桌面。带一次性搭建（钥匙带来源限定、ssh 别名、边界自检）、日常工具 bridge（run／push／pull／check，超时、长输出落盘、审计日志）和使用规矩（只读直接跑，改动先报主人）。触发词：远程直连、直连另一台机器、在 mini 上跑、到那台机器上看看、远程跑命令、远程传文件、SSH 通道、UU 端口映射、bridge run、bridge check、通道断了。
+description: 远程直连桥——经一条加密通道（默认 UU 远程的端口映射，可换 Tailscale、frp）用 SSH 直接在另一台机器上跑命令、传文件，拿到原文和真实退出码，0.2 秒一个来回，不用截图点远程桌面。带一次性搭建（钥匙带来源限定、ssh 别名、边界自检）、日常工具 bridge（run／gui／push／pull／check，超时、长输出落盘、审计日志；gui 投进对端图形登录会话，拿得到钥匙串里的 Claude、git、浏览器登录态）和使用规矩（只读直接跑，改动先报主人）。触发词：远程直连、bridge gui、对端钥匙串、远程跑 claude、远程 git pull、直连另一台机器、在 mini 上跑、到那台机器上看看、远程跑命令、远程传文件、SSH 通道、UU 端口映射、bridge run、bridge check、通道断了。
 ---
 
 # 远程直连桥（uu-ssh-bridge）
@@ -24,6 +24,19 @@ python3 <本技能目录>/scripts/bridge.py
 5. **不加固主人的机器，除非他点名**：`bridge check --target-audit` 查出来的隐患只报给主人，加固做法见 `references/hardening.md`，由主人决定做不做。
 6. 长输出别往对话里贴：`bridge run` 超过 8000 字节会自动落盘，只回头尾各 40 行和文件路径；需要细看就 `grep`／`sed -n` 那个文件。
 
+## run 还是 gui
+
+| 要做的事 | 用 | 为什么 |
+|---|---|---|
+| 要用对端钥匙串里的登录：Claude（`claude …`）、git 推拉（`git pull`／`fetch`／`push`／`ls-remote`）、浏览器登录态、`gh` 等 | `bridge gui` | SSH 会话拿不到对端桌面会话的钥匙串，`claude auth status` 会显示未登录，git 会报 `could not read Username` |
+| 其余一切：看状态、读日志、查进程、跑脚本、传文件前后核对 | `bridge run` | 更快（约 0.15 秒对 0.4 秒），不进对端的 launchd |
+
+`bridge gui` 的做法：经 SSH 在对端 `/tmp` 建临时目录，写一个一次性 LaunchAgent（Label 带随机后缀，并发不撞），`launchctl bootstrap gui/<uid>` 投进对端已登录的桌面会话里跑（对端登录 shell 的 PATH，工作目录为家目录）；等它跑完，把退出码写进输出文件末行再解析出来，回原文和真实退出码；最后 `launchctl bootout`、删临时目录。超时会 bootout，连同子进程一起结束。只在 macOS 对端可用，且对端要有人登录着桌面（UU 远程能连上就说明在）。
+
+`gui` 和 `run` 的规矩一样：只读的直接跑，改动先报。`git pull`、`claude` 带改动的调用，都算改动。
+
+UU「终端远控」窗口代敲**降为最后的退路**：只在 `bridge gui` 也不通时才用（见下文「通道断了怎么退回」）。
+
 ## 日常用法
 
 ```bash
@@ -31,6 +44,8 @@ bridge run mini 'uptime; df -h /'              # 跑一条命令，退出码原�
 bridge run mini 'tail -n 200 ~/Library/Logs/x.log' --timeout 30
 bridge run mini - < 诊断.sh                    # 多行脚本走标准输入（对端 bash 执行）
 bridge run mini 'which node' --login           # 要用对端 ~/.zprofile 里的 PATH（brew、node 等）时加 --login
+bridge gui mini 'claude auth status'           # 要钥匙串的命令投进对端桌面会话跑
+bridge gui mini 'cd ~/repo && git ls-remote origin HEAD' --timeout 60
 bridge push mini ./a.txt /tmp/a.txt            # 传上去（目录自动递归）
 bridge pull mini '~/Desktop/report.csv' ./     # 拉下来
 bridge check mini                              # 通道、映射、钥匙、三条边界
@@ -41,8 +56,9 @@ bridge log -n 20                               # 看审计日志
 
 - 退出码是对端命令的真实退出码；`124` ＝ 超时被断开；`255` 多半是连接层（通道断、钥匙不认），先 `bridge check`。
 - 对端非交互 SSH 的 PATH 只有系统目录（`/usr/bin:/bin:/usr/sbin:/sbin`），找不到命令先试 `--login`。
-- SSH 会话里拿不到对端桌面会话的钥匙串，`git fetch`／`git pull` 这类要用对端已存登录的命令会失败（如 `could not read Username`）。要用这些登录，就让对端自己的常驻任务在桌面会话里跑：`bridge run mini 'launchctl kickstart gui/$(id -u)/<任务名>'`（macOS；任务名用 `launchctl list` 查）。这一步也算改动，照规矩先报主人。
-- 每条 `run`／`push`／`pull`／`check` 都往本机 `~/.local/state/uu-ssh-bridge/audit.jsonl` 记一行（时间、机器、命令、退出码、用时、落盘路径），主人随时可查 AI 在对端干过什么。
+- `run` 里遇到 `could not read Username`、`claude` 显示未登录，就是缺钥匙串：改用 `bridge gui`。要让对端已有的常驻任务立即跑一拍，也可以 `bridge run mini 'launchctl kickstart gui/$(id -u)/<任务名>'`（任务名用 `launchctl list` 查；算改动，先报）。
+- `gui` 的退出码：`125` ＝ 没能投进桌面会话（对端没人登录桌面）；`126` ＝ 没读到退出码标记；其余与 `run` 相同。
+- 每条 `run`／`gui`／`push`／`pull`／`check` 都往本机 `~/.local/state/uu-ssh-bridge/audit.jsonl` 记一行（时间、机器、命令、退出码、用时、落盘路径），主人随时可查 AI 在对端干过什么。
 
 ## `bridge check` 查什么
 
@@ -61,8 +77,8 @@ bridge log -n 20                               # 看审计日志
 
 按顺序试，能用前一级就别降：
 
-1. **先自查**：`bridge check <机器>` 看断在哪一环——UU 没在跑就请主人打开 UU 远程并登录；映射状态不是「成功」就请主人在 UU「端口映射」窗口里把那条规则的开关关了再开。
-2. **UU 终端窗口代粘**：UU 远程连上对端后有「终端远控」窗口（对端的一个终端）。把要跑的命令写好，请主人粘进去回车、把输出贴回来；有电脑操作能力的客户端可在主人同意后代为粘贴。只粘只读命令；改动类照规矩先报。
+1. **先自查**：`bridge check <机器>` 看断在哪一环——UU 没在跑就请主人打开 UU 远程并登录；映射状态不是「成功」就请主人在 UU「端口映射」窗口里把那条规则的开关关了再开。缺钥匙串不是断，用 `bridge gui`。
+2. **UU 终端窗口代粘（最后的退路之一）**：UU 远程连上对端后有「终端远控」窗口（对端的一个终端）。把要跑的命令写好，请主人粘进去回车、把输出贴回来；有电脑操作能力的客户端可在主人同意后代为粘贴。只粘只读命令；改动类照规矩先报。
 3. **命令块交人粘贴**：以上都不行，就把命令写成一个代码块（一条一块、可直接复制），交主人在对端终端里粘贴执行，再把输出贴回来。
 
 不要因为通道断了就去改网络分流、开别的远程登录方式或换通道——那是主人的决定。

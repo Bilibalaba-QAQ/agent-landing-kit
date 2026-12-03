@@ -1,6 +1,6 @@
 {
   "name": "uu-ssh-bridge",
-  "description": "远程直连桥：经 UU 远程端口映射（可换 Tailscale、frp）用 SSH 直接在另一台机器上跑命令、传文件，拿原文与真实退出码；带一次性搭建（来源限定钥匙）、bridge 工具（run／push／pull／check，超时、长输出落盘、审计日志）和「只读直接跑、改动先报主人」的规矩",
-  "version": "0.1.1",
+  "description": "远程直连桥：经 UU 远程端口映射（可换 Tailscale、frp）用 SSH 直接在另一台机器上跑命令、传文件，拿原文与真实退出码；带一次性搭建（来源限定钥匙）、bridge 工具（run／gui／push／pull／check，gui 投进对端桌面会话拿钥匙串；超时、长输出落盘、审计日志）和「只读直接跑、改动先报主人」的规矩",
+  "version": "0.2.0",
   "skills": "./skills"
 }

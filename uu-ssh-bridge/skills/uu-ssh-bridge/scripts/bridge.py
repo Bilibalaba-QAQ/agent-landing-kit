@@ -7,6 +7,7 @@
   bridge setup <机器> --user <对端账号> [--port 22022] [--lan-addr <对端局域网IP>] [--channel uu]
   bridge run   <机器> '<命令>' [--timeout 120] [--login] [--inline 8000]
   bridge run   <机器> - < 脚本.sh          # 从标准输入读多行脚本
+  bridge gui   <机器> '<命令>' [--timeout 120]  # 投进对端图形登录会话跑（拿得到钥匙串）
   bridge push  <机器> <本地路径> <远端路径>
   bridge pull  <机器> <远端路径> <本地路径>
   bridge check [机器] [--target-audit]
@@ -190,11 +191,58 @@ def remote(m: dict, path: str) -> str:
 
 # ---------------------------------------------------------------- run
 
-def cmd_run(a) -> int:
-    m = machine(a.machine)
+def _emit(m: dict, op: str, script: str, out: bytes, err: bytes, code: int, timed_out: bool,
+          dur: float, inline: int, save: bool, extra: dict | None = None) -> int:
+    """把结果交回调用方：短的原样回，长的落盘只回头尾；记审计。"""
+    total = len(out) + len(err)
+    saved = None
+    if total > inline or save:
+        OUT_DIR.mkdir(parents=True, exist_ok=True)
+        stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+        saved = OUT_DIR / f"{stamp}-{m['name']}-{op}-{os.getpid()}.log"
+        with saved.open("wb") as f:
+            f.write(out)
+            if err:
+                f.write(b"\n----- stderr -----\n" + err)
+
+    if saved and total > inline:
+        lines = out.decode(errors="replace").splitlines()
+        head, tail = lines[:40], lines[-40:] if len(lines) > 80 else []
+        sys.stdout.write("\n".join(head) + "\n")
+        if tail:
+            sys.stdout.write(f"… 中间省略 {len(lines) - 80} 行 …\n" + "\n".join(tail) + "\n")
+        e_lines = err.decode(errors="replace").splitlines()
+        if e_lines:
+            sys.stderr.write("\n".join(e_lines[-20:]) + "\n")
+        print(f"[bridge] 输出 {total} 字节、{len(lines)} 行，超过 {inline}，全文已落盘：{saved}", file=sys.stderr)
+    else:
+        sys.stdout.buffer.write(out)
+        sys.stderr.buffer.write(err)
+        if saved:
+            print(f"[bridge] 全文已落盘：{saved}", file=sys.stderr)
+
+    sys.stdout.flush()
+    sys.stderr.flush()
+    if code == 255 and not timed_out:
+        print("[bridge] 退出码 255 多半是连接层问题（通道断、钥匙不认），不是命令本身失败。跑 bridge check "
+              f"{m['name']} 看哪一环断了。", file=sys.stderr)
+    print(f"[bridge] 退出码 {code}，用时 {dur}s", file=sys.stderr)
+    audit({"op": op, "machine": m["name"], "cmd": script if len(script) < 2000 else script[:2000] + "…",
+           "exit": code, "secs": dur, "bytes": total, "timeout": timed_out,
+           "saved": str(saved) if saved else None, **(extra or {})})
+    return code
+
+
+def _read_script(a) -> str:
     script = sys.stdin.read() if a.command == "-" else a.command
     if not script.strip():
         die("命令是空的", 2)
+    return script
+
+
+def cmd_run(a) -> int:
+    m = machine(a.machine)
+    script = _read_script(a)
     if a.login:
         remote_cmd = f"exec zsh -lc {shlex.quote(script)}"
     elif a.command == "-":
@@ -210,45 +258,92 @@ def cmd_run(a) -> int:
         timed_out = False
     except subprocess.TimeoutExpired as e:
         out, err, code, timed_out = e.stdout or b"", (e.stderr or b"") + f"\n[bridge] 超时 {a.timeout}s，已断开\n".encode(), 124, True
-    dur = round(time.monotonic() - t0, 3)
+    return _emit(m, "run", script, out, err, code, timed_out, round(time.monotonic() - t0, 3), a.inline, a.save)
 
-    total = len(out) + len(err)
-    saved = None
-    if total > a.inline or a.save:
-        OUT_DIR.mkdir(parents=True, exist_ok=True)
-        stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
-        saved = OUT_DIR / f"{stamp}-{m['name']}-{os.getpid()}.log"
-        with saved.open("wb") as f:
-            f.write(out)
-            if err:
-                f.write(b"\n----- stderr -----\n" + err)
 
-    if saved and total > a.inline:
-        lines = out.decode(errors="replace").splitlines()
-        head, tail = lines[:40], lines[-40:] if len(lines) > 80 else []
-        sys.stdout.write("\n".join(head) + "\n")
-        if tail:
-            sys.stdout.write(f"… 中间省略 {len(lines) - 80} 行 …\n" + "\n".join(tail) + "\n")
-        e_lines = err.decode(errors="replace").splitlines()
-        if e_lines:
-            sys.stderr.write("\n".join(e_lines[-20:]) + "\n")
-        print(f"[bridge] 输出 {total} 字节、{len(lines)} 行，超过 {a.inline}，全文已落盘：{saved}", file=sys.stderr)
-    else:
-        sys.stdout.buffer.write(out)
-        sys.stderr.buffer.write(err)
-        if saved:
-            print(f"[bridge] 全文已落盘：{saved}", file=sys.stderr)
+# ---------------------------------------------------------------- gui（投进对端图形登录会话跑）
+# SSH 会话拿不到对端桌面会话的钥匙串（Claude 登录态、git 凭据、浏览器登录态都存在那里）。
+# 做法：经 SSH 在对端 /tmp 下建临时目录，写一个一次性 LaunchAgent（RunAtLoad），
+# launchctl bootstrap 进 gui/<uid> 域跑；命令跑完把退出码写进输出文件末行；
+# 等它结束、回原文，最后 bootout 并删掉临时目录。Label 带随机后缀，并发不撞。
 
-    sys.stdout.flush()
-    sys.stderr.flush()
-    if code == 255 and not timed_out:
-        print("[bridge] 退出码 255 多半是连接层问题（通道断、钥匙不认），不是命令本身失败。跑 bridge check "
-              f"{m['name']} 看哪一环断了。", file=sys.stderr)
-    print(f"[bridge] 退出码 {code}，用时 {dur}s", file=sys.stderr)
-    audit({"op": "run", "machine": m["name"], "cmd": script if len(script) < 2000 else script[:2000] + "…",
-           "exit": code, "secs": dur, "bytes": total, "timeout": timed_out,
-           "saved": str(saved) if saved else None})
-    return code
+GUI_EXIT = b"__BRIDGE_EXIT__="
+GUI_DRIVER = r"""
+set -u
+B64=__B64__
+TMO=__TMO__
+U=$(id -u)
+D=$(mktemp -d /tmp/bridge-gui.XXXXXXXX) || { echo "[bridge-gui] 建临时目录失败" >&2; exit 126; }
+L="bridge.gui.${D##*.}.$RANDOM$RANDOM"
+cleanup() { launchctl bootout "gui/$U/$L" >/dev/null 2>&1; rm -rf "$D"; }
+trap cleanup EXIT
+trap 'exit 130' HUP INT TERM
+printf '%s' "$B64" | base64 -D > "$D/cmd.sh" 2>/dev/null || printf '%s' "$B64" | base64 -d > "$D/cmd.sh"
+cat > "$D/run.sh" <<EOF
+#!/bin/zsh
+/bin/zsh -l "$D/cmd.sh" > "$D/out" 2> "$D/err" < /dev/null
+rc=\$?
+printf '\n__BRIDGE_EXIT__=%d\n' \$rc >> "$D/out"
+: > "$D/done"
+EOF
+cat > "$D/job.plist" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+ <key>Label</key><string>$L</string>
+ <key>ProgramArguments</key><array><string>/bin/zsh</string><string>$D/run.sh</string></array>
+ <key>RunAtLoad</key><true/>
+ <key>WorkingDirectory</key><string>$HOME</string>
+ <key>StandardOutPath</key><string>$D/launchd.log</string>
+ <key>StandardErrorPath</key><string>$D/launchd.log</string>
+</dict></plist>
+EOF
+if ! launchctl bootstrap "gui/$U" "$D/job.plist" 2>"$D/boot.err"; then
+  echo "[bridge-gui] launchctl bootstrap gui/$U 失败（对端没有已登录的桌面会话？）：$(cat "$D/boot.err")" >&2
+  exit 125
+fi
+end=$(( $(date +%s) + TMO ))
+while [ ! -f "$D/done" ]; do
+  if [ "$(date +%s)" -gt "$end" ]; then
+    cat "$D/out" 2>/dev/null; cat "$D/err" >&2 2>/dev/null
+    echo "[bridge-gui] 超时 ${TMO}s，已 bootout" >&2
+    exit 124
+  fi
+  sleep 0.2
+done
+cat "$D/out"; cat "$D/err" >&2
+exit 0
+"""
+
+
+def cmd_gui(a) -> int:
+    m = machine(a.machine)
+    script = _read_script(a)
+    import base64
+    driver = (GUI_DRIVER.replace("__B64__", base64.b64encode(script.encode()).decode())
+              .replace("__TMO__", str(int(a.timeout))))
+    t0 = time.monotonic()
+    try:
+        r = subprocess.run(ssh_base(m) + ["exec bash -s"], input=driver.encode(),
+                           capture_output=True, timeout=a.timeout + 30)
+        out, err, code = r.stdout, r.stderr, r.returncode
+        timed_out = code == 124
+    except subprocess.TimeoutExpired as e:
+        out, err, code, timed_out = e.stdout or b"", (e.stderr or b"") + f"\n[bridge] 超时 {a.timeout}s，SSH 已断开（对端清理靠 trap）\n".encode(), 124, True
+    # 命令跑完：退出码在输出末行，剥掉标记、取真实退出码
+    k = out.rfind(b"\n" + GUI_EXIT)
+    if code == 0 and k >= 0:
+        tail = out[k + 1 + len(GUI_EXIT):].strip()
+        out = out[:k]
+        try:
+            code = int(tail)
+        except ValueError:
+            code = 126
+    elif code == 0:
+        err += "[bridge] gui: 没读到退出码标记\n".encode()
+        code = 126
+    return _emit(m, "gui", script, out, err, code, timed_out, round(time.monotonic() - t0, 3),
+                 a.inline, a.save)
 
 
 # ---------------------------------------------------------------- push / pull
@@ -570,6 +665,14 @@ def main(argv=None) -> int:
     s.add_argument("--save", action="store_true", help="不管多长都落盘一份")
     s.add_argument("--login", action="store_true", help="用对端登录 shell 跑（带上 ~/.zprofile 里的 PATH）")
     s.set_defaults(fn=cmd_run)
+
+    s = sub.add_parser("gui", help="把命令投进对端图形登录会话跑（拿得到钥匙串：Claude、git、浏览器登录态）")
+    s.add_argument("machine")
+    s.add_argument("command")
+    s.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
+    s.add_argument("--inline", type=int, default=DEFAULT_INLINE, help="超过这么多字节就落盘")
+    s.add_argument("--save", action="store_true", help="不管多长都落盘一份")
+    s.set_defaults(fn=cmd_gui)
 
     for op in ("push", "pull"):
         s = sub.add_parser(op, help="传文件（目录自动递归）")
