@@ -1,6 +1,16 @@
 {
   "name": "chart-image-ask-data-1203",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "出图范式_问数_1203：增长业务问数场景（聊天、群消息里一句话问数据）的出图规矩——大卡＋可视化＋列表三段式、问法选图、图表合一、指标配色、手机两屏以内；需同时装交互范式_增长系统_1202与视觉风格_素墨_1202",
-  "license": "MIT"
+  "author": {
+    "name": "Bilibalaba-QAQ",
+    "url": "https://github.com/Bilibalaba-QAQ"
+  },
+  "homepage": "https://github.com/Bilibalaba-QAQ/agent-landing-kit/tree/main/chart-image-ask-data-1203",
+  "repository": "https://github.com/Bilibalaba-QAQ/agent-landing-kit",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "出图范式_问数_1203"
+  }
 }

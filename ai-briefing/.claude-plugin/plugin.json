@@ -1,6 +1,13 @@
 {
   "name": "ai-briefing",
+  "version": "0.2.0",
   "description": "AI 资讯双技能:aihot 即时查询 + ai-daily 纯文本日报(公开只读 API,零凭据)",
-  "version": "0.1.0",
+  "author": {
+    "name": "Bilibalaba-QAQ",
+    "url": "https://github.com/Bilibalaba-QAQ"
+  },
+  "homepage": "https://github.com/Bilibalaba-QAQ/agent-landing-kit/tree/main/ai-briefing",
+  "repository": "https://github.com/Bilibalaba-QAQ/agent-landing-kit",
+  "license": "MIT",
   "skills": "./skills"
 }

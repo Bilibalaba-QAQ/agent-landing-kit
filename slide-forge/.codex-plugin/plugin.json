@@ -1,6 +1,13 @@
 {
   "name": "slide-forge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "赛博终端风 HTML 动效 slides 生成:单文件零依赖离线放映,含设计 token/动效引擎模板/asciinema 终端实录内嵌配方",
-  "license": "MIT"
+  "author": {
+    "name": "Bilibalaba-QAQ",
+    "url": "https://github.com/Bilibalaba-QAQ"
+  },
+  "homepage": "https://github.com/Bilibalaba-QAQ/agent-landing-kit/tree/main/slide-forge",
+  "repository": "https://github.com/Bilibalaba-QAQ/agent-landing-kit",
+  "license": "MIT",
+  "skills": "./skills/"
 }

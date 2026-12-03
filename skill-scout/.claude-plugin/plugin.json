@@ -1,6 +1,13 @@
 {
   "name": "skill-scout",
+  "version": "0.2.3",
   "description": "先找轮子再造轮子:新需求先多路深搜(skills CLI/MCP 注册表/GitHub 清单)找现成能力,评估后给跨 agent 安装命令,找不到才自建",
-  "version": "0.2.2",
+  "author": {
+    "name": "Bilibalaba-QAQ",
+    "url": "https://github.com/Bilibalaba-QAQ"
+  },
+  "homepage": "https://github.com/Bilibalaba-QAQ/agent-landing-kit/tree/main/skill-scout",
+  "repository": "https://github.com/Bilibalaba-QAQ/agent-landing-kit",
+  "license": "MIT",
   "skills": "./skills"
 }

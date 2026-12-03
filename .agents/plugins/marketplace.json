@@ -11,7 +11,8 @@
         "path": "./ai-briefing"
       },
       "policy": {
-        "installation": "AVAILABLE"
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
       },
       "category": "Productivity"
     },
@@ -22,7 +23,8 @@
         "path": "./mail-reader"
       },
       "policy": {
-        "installation": "AVAILABLE"
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
       },
       "category": "Productivity"
     },
@@ -33,7 +35,8 @@
         "path": "./conf-access"
       },
       "policy": {
-        "installation": "AVAILABLE"
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
       },
       "category": "Productivity"
     },
@@ -44,7 +47,8 @@
         "path": "./conf-writer"
       },
       "policy": {
-        "installation": "AVAILABLE"
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
       },
       "category": "Productivity"
     },
@@ -55,7 +59,8 @@
         "path": "./skill-scout"
       },
       "policy": {
-        "installation": "AVAILABLE"
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
       },
       "category": "Productivity"
     },
@@ -66,7 +71,8 @@
         "path": "./slide-forge"
       },
       "policy": {
-        "installation": "AVAILABLE"
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
       },
       "category": "Productivity"
     },
@@ -77,7 +83,8 @@
         "path": "./interaction-pattern-growth-system-1202"
       },
       "policy": {
-        "installation": "AVAILABLE"
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
       },
       "category": "Design"
     },
@@ -88,7 +95,8 @@
         "path": "./visual-style-plain-ink-1202"
       },
       "policy": {
-        "installation": "AVAILABLE"
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
       },
       "category": "Design"
     },
@@ -99,7 +107,8 @@
         "path": "./uu-ssh-bridge"
       },
       "policy": {
-        "installation": "AVAILABLE"
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
       },
       "category": "Productivity"
     },
@@ -110,7 +119,8 @@
         "path": "./chart-image-ask-data-1203"
       },
       "policy": {
-        "installation": "AVAILABLE"
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
       },
       "category": "Design"
     }
