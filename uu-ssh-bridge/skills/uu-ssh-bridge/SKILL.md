@@ -41,6 +41,7 @@ bridge log -n 20                               # 看审计日志
 
 - 退出码是对端命令的真实退出码；`124` ＝ 超时被断开；`255` 多半是连接层（通道断、钥匙不认），先 `bridge check`。
 - 对端非交互 SSH 的 PATH 只有系统目录（`/usr/bin:/bin:/usr/sbin:/sbin`），找不到命令先试 `--login`。
+- SSH 会话里拿不到对端桌面会话的钥匙串，`git fetch`／`git pull` 这类要用对端已存登录的命令会失败（如 `could not read Username`）。要用这些登录，就让对端自己的常驻任务在桌面会话里跑：`bridge run mini 'launchctl kickstart gui/$(id -u)/<任务名>'`（macOS；任务名用 `launchctl list` 查）。这一步也算改动，照规矩先报主人。
 - 每条 `run`／`push`／`pull`／`check` 都往本机 `~/.local/state/uu-ssh-bridge/audit.jsonl` 记一行（时间、机器、命令、退出码、用时、落盘路径），主人随时可查 AI 在对端干过什么。
 
 ## `bridge check` 查什么
