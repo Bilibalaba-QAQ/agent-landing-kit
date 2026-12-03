@@ -1,6 +1,6 @@
 {
   "name": "visual-style-plain-ink-1202",
   "description": "视觉风格_素墨_1202：白底、墨色分档、黑底白字选中、克制材质的中后台视觉风格；一组 CSS 变量取值（满血版＋低配降级叠加）＋视觉规则；可被交互范式加载，也可单独用于页面与 PPT",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "skills": "./skills"
 }

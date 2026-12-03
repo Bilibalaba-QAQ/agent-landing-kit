@@ -1,6 +1,6 @@
 {
   "name": "interaction-pattern-growth-system-1202",
   "description": "交互范式_增长系统_1202：增长业务中后台页面（报表、看板、管理后台）的交互范式——不跳、一套做法、只放有功能的、跟手不卡；17 节逐条规矩＋自检清单＋假数据整页范例；长什么样取自可换的视觉风格",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "skills": "./skills"
 }

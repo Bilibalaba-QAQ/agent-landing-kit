@@ -11,7 +11,7 @@
 > - **Codex**:`codex plugin marketplace add Bilibalaba-QAQ/agent-landing-kit`,再逐个 `codex plugin add <插件名>@agent-landing-kit`
 > - **Claude Code**:`claude plugin marketplace add Bilibalaba-QAQ/agent-landing-kit`,再逐个 `claude plugin install <插件名>@agent-landing-kit`
 >
-> 插件有:ai-briefing、mail-reader、conf-access、conf-writer、skill-scout、slide-forge、uu-ssh-bridge,以及设计规范两件 interaction-pattern-growth-system-1202、visual-style-plain-ink-1202。装完后请:
+> 插件有:ai-briefing、mail-reader、conf-access、conf-writer、skill-scout、slide-forge、uu-ssh-bridge,以及设计规范三件 interaction-pattern-growth-system-1202、visual-style-plain-ink-1202、chart-image-ask-data-1203。装完后请:
 > ①用 ai-briefing 出一份今天的 AI 日报,验证装好了;
 > ②告诉我 mail-reader 两条路径(macOS Foxmail 本地脚本 / IMAP 邮件 MCP)哪条适合我这台机器;
 > ③conf-access 先别执行,等我从管理员处拿到内网域名与 IP;
@@ -59,7 +59,8 @@ npx -y skills add Bilibalaba-QAQ/agent-landing-kit -s skill-scout --full-depth -
 | 插件 | 中文名 | 做什么 |
 |---|---|---|
 | `interaction-pattern-growth-system-1202` | 交互范式_增长系统_1202 | 17 节逐条规矩（不跳、一套做法、只放有功能的、跟手不卡）＋自检清单＋风格接口；带一个假数据的整页范例 `examples/growth-report-demo.html`，浏览器直接打开，右上角可开「标注」看每处对应哪条规矩 |
-| `visual-style-plain-ink-1202` | 视觉风格_素墨_1202 | 白底、墨色分四档、黑底白字选中；一组 CSS 变量（满血版默认，另有低配降级叠加）＋ JSON ＋视觉规则 |
+| `visual-style-plain-ink-1202` | 视觉风格_素墨_1202 | 白底、墨色分四档、黑底白字选中；一组 CSS 变量（满血版默认，另有低配降级叠加）＋ JSON ＋视觉规则；1.0.1 起含指标配色表与出图画布 |
+| `chart-image-ask-data-1203` | 出图范式_问数_1203 | 聊天、群消息里回答问数时出图：大卡＋可视化＋列表三段式、问法选图、条在表中、指标配色、手机两屏以内；带 7 张样图。依赖上面两件（装它会自动装上），两件更新后它引用的条目跟着变 |
 
 - **默认满血版**；页面要在云桌面、远程桌面、虚拟机这类没有显卡加速的环境跑时，按风格里的「降级思路」换低配版。
 - **换风格**：照范式里 `风格接口.md` 的变量名给一套值，就能替换素墨；范例页右上角「加载风格」可以直接试。

@@ -102,6 +102,17 @@
         "installation": "AVAILABLE"
       },
       "category": "Productivity"
+    },
+    {
+      "name": "chart-image-ask-data-1203",
+      "source": {
+        "source": "local",
+        "path": "./chart-image-ask-data-1203"
+      },
+      "policy": {
+        "installation": "AVAILABLE"
+      },
+      "category": "Design"
     }
   ]
 }
